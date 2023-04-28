@@ -18,7 +18,14 @@ const Home = () => {
       <Tweet border={theme.border}>
         <TweetModal rows={3} />
       </Tweet>
-      <Activity url={`${URL}/feed?userId=${userId}`} feed />
+      {/* <Activity url={`${URL}/feed?userId=${userId}`} feed /> */}
+      
+      <Activity
+        url={`${URL}/user/get-tweets?userId=${userId}&myId=${userId}`}
+        dataKey="tweets"
+        header="Tweets"
+        handleHeaderText={'handleHeaderText'}
+      />
     </ProfileCorner>
   );
 };
