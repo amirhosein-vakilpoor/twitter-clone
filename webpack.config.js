@@ -39,7 +39,8 @@ module.exports = (env, argv) => {
         filename: "index.html",
       }),
       new DotenvWebpackPlugin({
-        systemvars: true
+        systemvars: true,
+        path: `./.env.${process.env.NODE_ENV}`
       })
     ],
   };

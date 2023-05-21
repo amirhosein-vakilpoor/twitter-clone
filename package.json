@@ -5,9 +5,9 @@
   "homepage": "https://twitter-clone-nu-seven.vercel.app",
   "scripts": {
     "webpack-dev-server": "webpack-dev-server",
-    "dev": "webpack-dev-server --mode=development",
+    "dev": "NODE_ENV=development webpack-dev-server --mode=development",
     "start": "webpack-dev-server --openssl-legacy-provider",
-    "build": "webpack"
+    "build": "NODE_ENV=production webpack"
   },
   "keywords": [],
   "author": "@RisingGeek",
