@@ -1,5 +1,8 @@
 @import "~antd/dist/antd.css";
 
+html{
+  direction: rtl;
+}
 .Toastify__toast--default {
   background: rgb(26,145,218);
   color: rgb(255,255,255)
