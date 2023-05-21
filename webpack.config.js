@@ -10,7 +10,10 @@ module.exports = (env, argv) => {
     output: {
       path: path.resolve(__dirname, "dist"),
       filename: "main.js",
-      publicPath: "/",
+      publicPath: process.env.NODE_ENV === "production"
+        ? "/twitter"
+        : "/",
+      // publicPath: "/twitter/",
     },
     devServer: {
       historyApiFallback: true,
