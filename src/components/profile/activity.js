@@ -19,6 +19,7 @@ import Modal from "../modal";
 import CommentModal from "../tweet/commentModal";
 import Delete from "./delete";
 import DeleteModal from "../tweet/deleteModal";
+import moment from 'jalali-moment'
 
 const URL = process.env.REACT_APP_SERVER_URL;
 
@@ -142,7 +143,7 @@ const Activity = (props) => {
                 <div style={{ width: "80%" }}>
                   <TweetDetails color={theme.color}>
                     {/* <object> to hide nested <a> warning */}
-                    <object style={{ width: '40%' }}>
+                    <object style={{ maxWidth: '50%' }}>
                       <Link to={`/profile/${tweet.username}`}>
                         <h3
                           style={{
@@ -159,19 +160,20 @@ const Activity = (props) => {
                       style={{
                         textOverflow: "ellipsis",
                         direction: 'ltr',
-                        textAlign:'center',
+                        textAlign: 'center',
                         whiteSpace: "nowrap",
                         overflow: "hidden",
-                        width: "20%",
+                        maxWidth: "20%",
                       }}
                     >
                       @{tweet.username}
                     </p>
-                    <span style={{  width: "40%" }}>
-                      {date.toLocaleString("default", { month: "short" })}{" "}
+                    <span onClick={(e) => { console.log(e) }} title={moment(date, 'YYYY/MM/DD').locale('fa').format('YYYY/MM/DD HH:mm')} style={{ maxWidth: "30%", marginRight: 5, textAlign: 'center', }}>
+                      {moment(date, 'YYYY/MM/DD').locale('fa').fromNow()}
+                      {/* {date.toLocaleString("default", { month: "short" })}{" "}
                       {date.getDate()}{" "}
                       {new Date().getFullYear() !== date.getFullYear() &&
-                        date.getFullYear()}
+                        date.getFullYear()} */}
                     </span>
                   </TweetDetails>
                   <div style={{ color: theme.color, wordBreak: "break-word" }}>
