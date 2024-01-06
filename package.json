@@ -5,7 +5,7 @@
   "homepage": "https://twitter-clone-nu-seven.vercel.app",
   "scripts": {
     "webpack-dev-server": "webpack-dev-server",
-    "dev": "NODE_ENV=development webpack-dev-server --mode=development",
+    "dev": "export NODE_OPTIONS=--openssl-legacy-provider && NODE_ENV=development webpack-dev-server --mode=development",
     "start": "webpack-dev-server --openssl-legacy-provider",
     "build": "NODE_ENV=production webpack"
   },
@@ -22,6 +22,7 @@
     "react-dom": "^16.13.1",
     "react-redux": "^7.2.0",
     "react-router-dom": "^5.2.0",
+    "react-scripts": "^5.0.1",
     "react-toastify": "^6.0.8",
     "redux": "^4.0.5",
     "redux-form": "^8.3.6",

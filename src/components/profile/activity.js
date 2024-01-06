@@ -17,12 +17,15 @@ import Loading from "../loading";
 import Bookmark from "./bookmark";
 import Modal from "../modal";
 import CommentModal from "../tweet/commentModal";
+import Delete from "./delete";
+import DeleteModal from "../tweet/deleteModal";
 
 const URL = process.env.REACT_APP_SERVER_URL;
 
 const Activity = (props) => {
   const [tweets, setTweets] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [tweetId, setTweetId] = useState(null);
 
   const { username } = useParams();
@@ -115,6 +118,15 @@ const Activity = (props) => {
           padding="15px"
         />
       )}
+      {isDeleteModalOpen && (
+        <Modal
+          children={
+            <DeleteModal handleClose={setIsDeleteModalOpen.bind(null, false)} tweetId={tweetId} />
+          }
+          handleClose={setIsDeleteModalOpen.bind(null, false)}
+          padding="15px"
+        />
+      )}
       {tweets.map((tweet, idx) => {
         const date = new Date(tweet["Tweets.createdAt"]);
         return (
@@ -204,6 +216,16 @@ const Activity = (props) => {
                       tweet={tweet}
                       myId={myId}
                       removeBookmark={removeBookmark}
+                    />
+                    <Delete
+                      tweet={tweet}
+                      myId={myId}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setTweetId(tweet["Tweets.id"]);
+                        setIsDeleteModalOpen(true)
+                      }
+                      }
                     />
                   </TweetDetails>
                 </div>
