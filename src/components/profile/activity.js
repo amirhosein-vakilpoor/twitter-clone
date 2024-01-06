@@ -142,9 +142,15 @@ const Activity = (props) => {
                 <div style={{ width: "80%" }}>
                   <TweetDetails color={theme.color}>
                     {/* <object> to hide nested <a> warning */}
-                    <object>
+                    <object style={{ width: '40%' }}>
                       <Link to={`/profile/${tweet.username}`}>
-                        <h3>
+                        <h3
+                          style={{
+                            overflow: "hidden",
+                            whiteSpace: "nowrap",
+                            textOverflow: "ellipsis",
+
+                          }}>
                           {tweet.firstname} {tweet.lastname}
                         </h3>
                       </Link>
@@ -152,14 +158,16 @@ const Activity = (props) => {
                     <p
                       style={{
                         textOverflow: "ellipsis",
+                        direction: 'ltr',
+                        textAlign:'center',
                         whiteSpace: "nowrap",
                         overflow: "hidden",
-                        maxWidth: "18%",
+                        width: "20%",
                       }}
                     >
                       @{tweet.username}
                     </p>
-                    <span>
+                    <span style={{  width: "40%" }}>
                       {date.toLocaleString("default", { month: "short" })}{" "}
                       {date.getDate()}{" "}
                       {new Date().getFullYear() !== date.getFullYear() &&

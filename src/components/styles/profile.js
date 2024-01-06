@@ -170,8 +170,8 @@ export const PeopleFlex = styled.div`
 `;
 
 export const User = styled.div`
-  width: 10%;
-  margin-right: 10px;
+  width: 14%;
+  margin-left: 10px;
   @media (max-width: 1024px) {
     width: 15%;
   }
