@@ -8,6 +8,7 @@ import Comment from "./comment";
 import {
   PeopleFlex,
   TweetDetails,
+  TweetUsername,
   EmptyMsg,
   User,
   UserImage,
@@ -138,7 +139,7 @@ const Activity = (props) => {
             >
               <PeopleFlex hover border={theme.border} tweetHov={theme.tweetHov}>
                 <User>
-                  <UserImage src={tweet.avatar} />
+                  <UserImage src={`https://ui-avatars.com/api/?name=${tweet.username}`} />
                 </User>
                 <div style={{ width: "80%" }}>
                   <TweetDetails color={theme.color}>
@@ -156,19 +157,10 @@ const Activity = (props) => {
                         </h3>
                       </Link>
                     </object>
-                    <p
-                      style={{
-                        textOverflow: "ellipsis",
-                        direction: 'ltr',
-                        textAlign: 'center',
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        maxWidth: "20%",
-                      }}
-                    >
+                    <TweetUsername>
                       @{tweet.username}
-                    </p>
-                    <span onClick={(e) => { console.log(e) }} title={moment(date, 'YYYY/MM/DD').locale('fa').format('YYYY/MM/DD HH:mm')} style={{ maxWidth: "30%", marginRight: 5, textAlign: 'center', }}>
+                    </TweetUsername>
+                    <span onClick={(e) => { console.log(e) }} title={moment(date, 'YYYY/MM/DD').locale('fa').format('YYYY/MM/DD HH:mm')} style={{ maxWidth: "40%", marginRight: 5, textAlign: 'center', }}>
                       {moment(date, 'YYYY/MM/DD').locale('fa').fromNow()}
                       {/* {date.toLocaleString("default", { month: "short" })}{" "}
                       {date.getDate()}{" "}

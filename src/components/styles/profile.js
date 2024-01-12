@@ -184,7 +184,7 @@ export const UserImage = styled.img`
   width: 49px;
   height: 49px;
   border-radius: 50%;
-  margin-right: 10px;
+  margin-left: 5px;
 `;
 
 export const PeopleDetails = styled.div`
@@ -241,6 +241,15 @@ export const TweetDetails = styled.div`
   button:disabled {
     cursor: not-allowed;
   }
+`;
+
+export const TweetUsername = styled.p`
+  textOverflow: "ellipsis",
+  direction: 'ltr',
+  textAlign: 'center',
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  maxWidth: "20%",
 `;
 
 export const EmptyMsg = styled.div`
