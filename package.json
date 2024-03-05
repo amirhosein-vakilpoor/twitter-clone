@@ -6,8 +6,8 @@
   "scripts": {
     "webpack-dev-server": "webpack-dev-server",
     "dev": "export NODE_OPTIONS=--openssl-legacy-provider && NODE_ENV=development webpack-dev-server --mode=development",
-    "start": "webpack-dev-server --openssl-legacy-provider",
-    "build": "NODE_ENV=production webpack"
+    "start": "export NODE_OPTIONS=--openssl-legacy-provider && NODE_ENV=development webpack-dev-server --mode=production",
+    "build": "NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=production webpack --mode=production"
   },
   "keywords": [],
   "author": "@RisingGeek",
