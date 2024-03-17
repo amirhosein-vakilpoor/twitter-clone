@@ -13,6 +13,7 @@ import {
 import { ProfileCorner, Button } from "../styles/common";
 import Loading from "../loading";
 import { SET_UPDATE } from "../../redux/actions";
+import FollowUnfollowButton from '../follow/followUnfollowButton'
 
 const URL = process.env.REACT_APP_SERVER_URL;
 
@@ -150,42 +151,15 @@ const Follow = () => {
                         </Link>
                       </object>
                     </div>
-                    {item.id !== myId && (
-                      <React.Fragment>
-                        {item.isFollowing && (
-                          <Button
-                            disabled={followDisabled}
-                            onMouseEnter={() => handleMouseOver(idx)}
-                            onMouseLeave={() => handleMouseOver(idx)}
-                            onClick={(e) =>
-                              handleFollow(e, item.id, idx, false)
-                            }
-                            bg="rgb(29, 161, 242)"
-                            hoverBg="rgb(202,32,85)"
-                            color="rgb(255,255,255)"
-                            padding="2% 5%"
-                          >
-                            {item.unfollow ? "Unfollow" : "Following"}
-                          </Button>
-                        )}
-                        {!item.isFollowing && (
-                          <Button
-                            disabled={followDisabled}
-                            onClick={(e) => handleFollow(e, item.id, idx, true)}
-                            bg="transparent"
-                            hoverBg="rgba(29, 161, 242,0.1)"
-                            color="rgb(29, 161, 242)"
-                            padding="2% 5%"
-                            border="1px solid rgb(29,161,242)"
-                          >
-                            Follow
-                          </Button>
-                        )}
-                      </React.Fragment>
-                    )}
+                    <FollowUnfollowButton
+                      userId={item.id}
+                      myId={myId}
+                      isFollowing={item.isFollowing}
+                      token={token}
+                    />
                   </PeopleDetails>
                   <div>
-                    <p style={{color: theme.color}}>{item.bio}</p>
+                    <p style={{ color: theme.color }}>{item.bio}</p>
                   </div>
                 </div>
               </PeopleFlex>
