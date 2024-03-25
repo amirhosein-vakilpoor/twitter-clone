@@ -14,6 +14,9 @@ const FollowUnfollowButton = (props) => {
     const handleMouseOver = () => {
         setShowingUnfollow(!showingUnfollow);
     };
+    useEffect(() => {
+        setIsFollowing(_isFollowing); // Update state when prop changes
+    }, [_isFollowing]);
 
     const handleFollow = async (e, userId, follow) => {
         e.preventDefault();
