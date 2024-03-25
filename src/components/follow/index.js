@@ -19,7 +19,6 @@ const URL = process.env.REACT_APP_SERVER_URL;
 
 const Follow = () => {
   const [userData, setUserData] = useState(null);
-  const [followDisabled, setFollowDisabled] = useState(false);
 
   const { username, activity } = useParams();
   const user = useSelector((state) => state.profile.user);
@@ -49,51 +48,6 @@ const Follow = () => {
       });
     })();
   }, []);
-
-  const handleFollow = async (e, id, idx, follow) => {
-    e.preventDefault();
-    setFollowDisabled(true);
-    await axios.post(
-      `${URL}/follow`,
-      {
-        followedId: id,
-        followerId: myId,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-    setUserData({
-      ...userData,
-      [activity]: [
-        ...userData[activity].slice(0, idx),
-        {
-          ...userData[activity][idx],
-          isFollowing: follow,
-          unfollow: follow,
-        },
-        ...userData[activity].slice(idx + 1),
-      ],
-    });
-    setFollowDisabled(false);
-    dispatch({ type: SET_UPDATE });
-  };
-
-  const handleMouseOver = (idx) => {
-    setUserData({
-      ...userData,
-      [activity]: [
-        ...userData[activity].slice(0, idx),
-        {
-          ...userData[activity][idx],
-          unfollow: !userData[activity][idx].unfollow,
-        },
-        ...userData[activity].slice(idx + 1),
-      ],
-    });
-  };
 
   const tabList = [
     {
