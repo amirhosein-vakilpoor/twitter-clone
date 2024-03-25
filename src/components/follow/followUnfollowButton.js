@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Button } from "../styles/common";
+import { useDispatch } from "react-redux";
 import { SET_UPDATE } from "../../redux/actions";
 
 const URL = process.env.REACT_APP_SERVER_URL;
@@ -9,7 +10,7 @@ const FollowUnfollowButton = (props) => {
     const [isFollowing, setIsFollowing] = useState(_isFollowing);
     const [showingUnfollow, setShowingUnfollow] = useState(false);
     const [followDisabled, setFollowDisabled] = useState(false);
-
+    const dispatch = useDispatch();
     const handleMouseOver = () => {
         setShowingUnfollow(!showingUnfollow);
     };
