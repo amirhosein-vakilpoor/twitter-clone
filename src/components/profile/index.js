@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
@@ -12,6 +12,7 @@ import Modal from "../modal";
 import EditProfileForm from "./editProfileForm";
 import { Info, Dates, Cover, Avatar, ImgFlex, Button } from "../styles/profile";
 import { ProfileCorner } from "../styles/common";
+import FollowUnfollowButton from '../follow/followUnfollowButton'
 import Loading from "../loading";
 import { toast } from "react-toastify";
 import { SET_USER, SET_UPDATE } from "../../redux/actions";
@@ -20,10 +21,10 @@ const URL = process.env.REACT_APP_SERVER_URL;
 
 const Profile = (props) => {
   const [user, setUser] = useState(null);
+  const [isFollowing, setIsFollowing] = useState(null);
   const [headerText, setHeaderText] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSaveDisabled, setIsSaveDisabled] = useState(false);
-
   const { username, activity } = useParams();
   const storeUser = useSelector((state) => state.profile.user);
   const refresh = useSelector((state) => state.update.refresh);
@@ -34,8 +35,20 @@ const Profile = (props) => {
 
   useEffect(() => {
     (async () => {
-      const res = await axios.get(`${URL}/user/get-user?username=${username}`);
-      setUser(res.data);
+      const user = await axios.get(`${URL}/user/get-user/?username=${username}`);
+      setUser(user.data);
+    })();
+  }, [username, refresh]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await axios.get(
+          `${URL}/user/following?username=${username}&myId=${myId}`);
+        setIsFollowing(res.status === 204);
+      } catch (err) {
+        setIsFollowing(false);
+      }
     })();
   }, [username, refresh]);
 
@@ -237,6 +250,12 @@ const Profile = (props) => {
               </span>
             </div>
           </Dates>
+          <FollowUnfollowButton
+            userId={user.id}
+            myId={myId}
+            isFollowing={isFollowing}
+            token={token}
+          />
           <Follower user={user} />
         </Info>
         <Tabs tabList={tabList} />
