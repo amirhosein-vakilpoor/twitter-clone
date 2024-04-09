@@ -118,7 +118,7 @@ const SignIn = (props) => {
             credentialError={credentialError}
             loginDisabled={loginDisabled}
           />
-          <Flex>
+          {/* <Flex>
             <div>
               <Icon
                 d={logo}
@@ -138,7 +138,7 @@ const SignIn = (props) => {
                 Sign up
               </Button>
             </div>
-          </Flex>
+          </Flex> */}
         </Col>
       </Row>
     </React.Fragment>
