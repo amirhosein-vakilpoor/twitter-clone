@@ -19,6 +19,7 @@ import Modal from "../modal";
 import CommentModal from "./commentModal";
 import Comments from "./comments";
 import TweetActivity from "./activity";
+import { highlightHashtag } from '../../utils'
 
 const URL = process.env.REACT_APP_SERVER_URL;
 
@@ -39,6 +40,8 @@ const Tweet = (props) => {
       const res = await axios.get(
         `${URL}/tweet/get-tweet?username=${username}&tweetId=${tweetId}&myId=${myId}`
       );
+      // res.data.tweet["Tweets.text"] = highlightHashtag(res.data.tweet["Tweets.text"]);
+      // console.log(text);
       setTweet(res.data.tweet);
     })();
   }, []);
@@ -107,6 +110,7 @@ const Tweet = (props) => {
   ];
 
   const date = new Date(tweet["Tweets.createdAt"]);
+  console.log(highlightHashtag(tweet["Tweets.text"]));
   return (
     <ProfileCorner border={theme.border}>
       {isModalOpen && (
@@ -135,7 +139,7 @@ const Tweet = (props) => {
             </div>
           </Flex>
           <TweetText>
-            <p style={{ color: theme.color }}>{tweet["Tweets.text"]}</p>
+            <p style={{ color: theme.color }} dangerouslySetInnerHTML={{ __html: highlightHashtag(tweet["Tweets.text"]) }}>{ }</p>
             {tweet["Tweets.media"] && isImage(tweet["Tweets.media"]) && (
               <img src={tweet["Tweets.media"]} style={{ width: "100%" }} />
             )}
