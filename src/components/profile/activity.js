@@ -169,7 +169,7 @@ const Activity = (props) => {
                     </span>
                   </TweetDetails>
                   <div style={{ color: theme.color, wordBreak: "break-word" }}>
-                    {tweet["Tweets.text"]}
+                    <p dangerouslySetInnerHTML={{ __html: tweet["Tweets.text"].replace(/\n/g, "<br/>") }}></p>
                   </div>
                   {tweet["Tweets.media"] && isImage(tweet["Tweets.media"]) && (
                     <img
