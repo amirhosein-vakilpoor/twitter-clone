@@ -1,45 +1,80 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
 import { toast } from "react-toastify";
-import UploadButton from "../uploadButton";
-import { Flex, Button } from "../styles/modal";
 import { SET_UPDATE } from "../../redux/actions";
+import { Flex, Button } from "../styles/modal"; // adjust import if needed
+import UploadButton from "../uploadButton";
 
 const URL = process.env.REACT_APP_SERVER_URL;
 
 const TweetModal = (props) => {
-  const [text, setText] = useState("");
-  const [isTweetDisabled, setIsTweetDisabled] = useState(true);
-  const [preview, setPreview] = useState({ image: "", video: "", media: null });
+  const {
+    handleClose,
+    rows,
+    initText = "",
+    initMedia = null,
+    action = "add",
+    tweetId,
+    submitText,
+  } = props;
+
+  const [text, setText] = useState(initText);
+  const [isTweetDisabled, setIsTweetDisabled] = useState(!initText);
+  const [preview, setPreview] = useState(
+    initMedia
+      ? { image: initMedia.type === "image" ? initMedia.url : "", video: initMedia.type === "video" ? initMedia.url : "", media: null }
+      : { image: "", video: "", media: null }
+  );
 
   const user = useSelector((state) => state.profile.user);
   const theme = useSelector((state) => state.theme);
   const dispatch = useDispatch();
 
-  const { handleClose, rows } = props;
-
-  const addTweet = async () => {
+  useEffect(() => {
+    setText(initText);
+    setIsTweetDisabled(!initText);
+  }, [initText]);
+  const handleSubmit = async () => {
     setIsTweetDisabled(true);
-    const data = new FormData();
-    data.append("userId", user.id);
-    data.append("text", text);
-    if (preview.media) data.append("media", preview.media);
-    if (preview.image || preview.video)
-      data.append("resource_type", preview.image ? "image" : "video");
-    const res = await axios.post(`${URL}/tweet/add-tweet`, data);
-    setIsTweetDisabled(false);
-    setText("");
-    setPreview({ image: "", video: "", media: null });
-    toast("Your tweet was sent");
-    dispatch({ type: SET_UPDATE });
-    handleClose && handleClose();
+
+    // build JSON payload
+    const data = {
+      userId: user.id,
+      text,
+    };
+
+    if (action === "edit" && tweetId) {
+      data.tweetId = tweetId;
+    }
+
+    try {
+      if (action === "add") {
+        await axios.post(`${URL}/tweet/add-tweet`, data, {
+          headers: { Authorization: `Bearer ${user.token}` },
+        });
+        toast("Your tweet was sent");
+      } else if (action === "edit" && tweetId) {
+        await axios.put(`${URL}/tweet/edit`, data, {
+          headers: { Authorization: `Bearer ${user.token}` },
+        });
+        toast("Your tweet was updated");
+      }
+
+      setIsTweetDisabled(false);
+      setText("");
+      setPreview({ image: "", video: "", media: null });
+      dispatch({ type: SET_UPDATE });
+      handleClose && handleClose();
+    } catch (err) {
+      setIsTweetDisabled(false);
+      toast(err.response?.data?.errors || "Something went wrong");
+    }
   };
 
   const handlePhoto = (e) => {
     const file = e.target.files[0];
     const reader = new FileReader();
-    const url = reader.readAsDataURL(file);
     const isImage = file.type.includes("image");
 
     reader.onloadend = () => {
@@ -47,6 +82,8 @@ const TweetModal = (props) => {
         ? setPreview({ image: reader.result, video: "", media: file })
         : setPreview({ image: "", video: reader.result, media: file });
     };
+
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -72,18 +109,14 @@ const TweetModal = (props) => {
                 : setIsTweetDisabled(true);
             }}
           ></textarea>
+
           <div style={{ marginBottom: "10px" }}>
-            {preview.image && (
-              <img src={preview.image} style={{ width: "100%" }} />
-            )}
+            {preview.image && <img src={preview.image} style={{ width: "100%" }} />}
             {preview.video && (
-              <video
-                src={preview.video}
-                style={{ width: "100%" }}
-                controls
-              ></video>
+              <video src={preview.video} style={{ width: "100%" }} controls />
             )}
           </div>
+
           <Flex style={{ alignItems: "center", justifyContent: "flex-end" }}>
             <div>
               <label htmlFor="photo">
@@ -100,12 +133,12 @@ const TweetModal = (props) => {
             </div>
             <div>
               <Button
-                onClick={addTweet}
+                onClick={handleSubmit}
                 disabled={isTweetDisabled}
                 defaultBg={theme.defaultBg}
                 darkBg={theme.darkBg}
               >
-                Tweet
+                {submitText || (action === "edit" ? "Update" : "Tweet")}
               </Button>
             </div>
           </Flex>

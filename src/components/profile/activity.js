@@ -19,8 +19,10 @@ import Bookmark from "./bookmark";
 import Modal from "../modal";
 import CommentModal from "../tweet/commentModal";
 import Delete from "./delete";
+import Edit from "./edit";
 import DeleteModal from "../tweet/deleteModal";
 import moment from 'jalali-moment'
+import TweetModal from '../menubar/tweetModal'
 
 const URL = process.env.REACT_APP_SERVER_URL;
 
@@ -28,7 +30,10 @@ const Activity = (props) => {
   const [tweets, setTweets] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [tweetId, setTweetId] = useState(null);
+  const [tweetText, setTweetText] = useState(null);
+  const [tweetMediaUrl, setTweetMediaUrl] = useState(null);
 
   const { username } = useParams();
   const user = useSelector((state) => state.profile.user);
@@ -126,6 +131,22 @@ const Activity = (props) => {
             <DeleteModal handleClose={setIsDeleteModalOpen.bind(null, false)} tweetId={tweetId} />
           }
           handleClose={setIsDeleteModalOpen.bind(null, false)}
+          padding="15px"
+        />
+      )}
+      {isEditModalOpen && (
+        <Modal
+          children={
+            <TweetModal
+              action="edit"
+              tweetId={tweetId}
+              initText={tweetText}
+              initMedia={{ type: "image", url: tweetMediaUrl }}
+              submitText="Save Changes"
+              handleClose={() => setIsEditModalOpen(false)}
+            />
+          }
+          handleClose={setIsEditModalOpen.bind(null, false)}
           padding="15px"
         />
       )}
@@ -229,6 +250,18 @@ const Activity = (props) => {
                       }
                       }
                     />
+                    <Edit
+                      tweet={tweet}
+                      myId={myId}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setTweetId(tweet["Tweets.id"]);
+                        setTweetText(tweet["Tweets.text"]);
+                        setTweetMediaUrl(tweet['Tweets.media'])
+                        setIsEditModalOpen(true);
+                      }}
+                    />
+
                   </TweetDetails>
                 </div>
               </PeopleFlex>
