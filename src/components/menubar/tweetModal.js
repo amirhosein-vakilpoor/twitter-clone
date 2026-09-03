@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { SET_UPDATE } from "../../redux/actions";
 import { Flex, Button } from "../styles/modal"; // adjust import if needed
 import UploadButton from "../uploadButton";
+import { ensureKeyAvailable, encryptText } from "../../utils/crypto";
 
 const URL = process.env.REACT_APP_SERVER_URL;
 
@@ -49,6 +50,19 @@ const TweetModal = (props) => {
     }
 
     try {
+      // Encrypt text before sending if non-empty
+      if (data.text) {
+        try {
+          const key = await ensureKeyAvailable(user.id);
+          const enc = await encryptText(data.text, key);
+          data.text = JSON.stringify({ e2ee: true, iv: enc.iv, ciphertext: enc.ciphertext });
+        } catch (e) {
+          setIsTweetDisabled(false);
+          toast('Encryption failed or cancelled');
+          return;
+        }
+      }
+
       if (action === "add") {
         await axios.post(`${URL}/tweet/add-tweet`, data, {
           headers: { Authorization: `Bearer ${user.token}` },

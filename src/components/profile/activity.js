@@ -23,6 +23,7 @@ import Edit from "./edit";
 import DeleteModal from "../tweet/deleteModal";
 import moment from 'jalali-moment'
 import TweetModal from '../menubar/tweetModal'
+import { ensureKeyAvailable, decryptText } from '../../utils/crypto';
 
 const URL = process.env.REACT_APP_SERVER_URL;
 
@@ -70,7 +71,33 @@ const Activity = (props) => {
           Authorization: `Bearer ${token}`,
         },
       });
-      setTweets(res.data.tweets);
+      let tweetsData = res.data.tweets || [];
+      // Attempt to decrypt texts that are E2EE payloads
+      try {
+        const key = await ensureKeyAvailable(myId).catch(() => null);
+        if (key) {
+          const decryptPromises = tweetsData.map(async (tweet) => {
+            try {
+              const t = tweet["Tweets.text"];
+              if (!t) return tweet;
+              let parsed = null;
+              try { parsed = JSON.parse(t); } catch (e) { return tweet; }
+              if (parsed && parsed.e2ee && parsed.iv && parsed.ciphertext) {
+                const dec = await decryptText(parsed.ciphertext, parsed.iv, key);
+                return { ...tweet, ["Tweets.text"]: dec };
+              }
+            } catch (err) {
+              return tweet;
+            }
+            return tweet;
+          });
+          tweetsData = await Promise.all(decryptPromises);
+        }
+      } catch (err) {
+        console.log('Decryption error', err);
+      }
+
+      setTweets(tweetsData);
       handleHeaderText &&
         handleHeaderText(`${res.data.tweets.length} ${header}`);
     } catch (err) {
