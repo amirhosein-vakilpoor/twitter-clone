@@ -3,7 +3,14 @@
 html{
   direction: rtl;
 }
+body {
+  margin: 0;
+}
 .Toastify__toast--default {
   background: rgb(26,145,218);
   color: rgb(255,255,255)
+}
+.Toastify__toast--success {
+  background: #143968;
+  color: #ffffff;
 }
