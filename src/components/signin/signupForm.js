@@ -4,16 +4,16 @@ import { Form, Button, Error } from "../styles/signin";
 
 const validate = (data) => {
   const errors = {};
-  if (!data.firstname) errors.firstname = "Firstname required";
-  if (!data.lastname) errors.lastname = "Lastname required";
-  if (!data.username) errors.username = "username required";
-  if (!data.email) errors.email = "Email required";
-  if (!data.dob) errors.dob = "Date of birth required";
-  if (!data.password) errors.password = "Password required";
+  if (!data.firstname) errors.firstname = "نام را وارد کنید.";
+  if (!data.lastname) errors.lastname = "نام خانوادگی را وارد کنید.";
+  if (!data.username) errors.username = "نام کاربری را وارد کنید.";
+  if (!data.email) errors.email = "ایمیل را وارد کنید.";
+  if (!data.dob) errors.dob = "تاریخ تولد را وارد کنید.";
+  if (!data.password) errors.password = "گذرواژه را وارد کنید.";
   else if (data.password.length < 8)
-    errors.password = "Min length of password: 8";
+    errors.password = "گذرواژه باید حداقل ۸ نویسه باشد.";
   else if (data.password !== data.confirmPassword)
-    errors.confirmPassword = "Password do not match";
+    errors.confirmPassword = "گذرواژه‌ها یکسان نیستند.";
 
   return errors;
 };
@@ -28,22 +28,22 @@ const Input = ({ input, type, placeholder, meta: { touched, error } }) => (
 let SignupForm = (props) => {
   const { userError, loginDisabled } = props;
   return (
-    <form onSubmit={props.handleSubmit}>
+    <form onSubmit={props.handleSubmit} lang="fa" dir="rtl">
       <Form twoField>
         <div>
           <Field
             type="text"
             name="firstname"
             component={Input}
-            placeholder="Firstname"
+            placeholder="نام"
           />
         </div>
         <div>
           <Field
-            type="lastname"
+            type="text"
             name="lastname"
             component={Input}
-            placeholder="Lastname"
+            placeholder="نام خانوادگی"
           />
           {/* {credentialError.password && (
             <Error>{credentialError.password}</Error>
@@ -56,7 +56,7 @@ let SignupForm = (props) => {
             type="text"
             name="username"
             component={Input}
-            placeholder="Username"
+            placeholder="نام کاربری"
           />
           {userError.username && <Error>{userError.username}</Error>}
         </div>
@@ -65,7 +65,7 @@ let SignupForm = (props) => {
             type="email"
             name="email"
             component={Input}
-            placeholder="Email"
+            placeholder="ایمیل"
           />
           {userError.email && <Error>{userError.email}</Error>}
         </div>
@@ -76,7 +76,7 @@ let SignupForm = (props) => {
             type="password"
             name="password"
             component={Input}
-            placeholder="Password"
+            placeholder="گذرواژه"
           />
         </div>
         <div>
@@ -84,7 +84,7 @@ let SignupForm = (props) => {
             type="password"
             name="confirmPassword"
             component={Input}
-            placeholder="Confirm Password"
+            placeholder="تکرار گذرواژه"
           />
         </div>
       </Form>
@@ -94,7 +94,7 @@ let SignupForm = (props) => {
             type="date"
             name="dob"
             component={Input}
-            placeholder="Date of birth"
+            placeholder="تاریخ تولد"
           />
         </div>
       </Form>
@@ -105,7 +105,7 @@ let SignupForm = (props) => {
         hovbg="rgba(29,161,242,0.1)"
         disabled={loginDisabled}
       >
-        Sign Up
+        ساخت حساب کاربری
       </Button>
     </form>
   );
