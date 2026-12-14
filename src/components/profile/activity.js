@@ -24,6 +24,7 @@ import DeleteModal from "../tweet/deleteModal";
 import moment from 'jalali-moment'
 import TweetModal from '../menubar/tweetModal'
 import { ensureKeyAvailable, decryptText } from '../../utils/crypto';
+import EncryptedImage from "../tweet/encryptedImage";
 
 const URL = process.env.REACT_APP_SERVER_URL;
 
@@ -220,8 +221,9 @@ const Activity = (props) => {
                     <p dangerouslySetInnerHTML={{ __html: tweet["Tweets.text"].replace(/\n/g, "<br/>") }}></p>
                   </div>
                   {tweet["Tweets.media"] && isImage(tweet["Tweets.media"]) && (
-                    <img
-                      src={tweet["Tweets.media"]}
+                    <EncryptedImage
+                      media={tweet["Tweets.media"]}
+                      userId={myId}
                       style={{ width: "100%" }}
                     />
                   )}

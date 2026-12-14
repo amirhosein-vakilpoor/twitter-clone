@@ -1,8 +1,15 @@
 // Minimal Web Crypto utilities for PBKDF2 -> AES-GCM encryption
 const STORAGE_PREFIX = 'e2ee:'; // usage: e2ee:key:<userId>
+const pendingKeyRequests = new Map();
 
 function bufToBase64(buf) {
-  return btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const bytes = new Uint8Array(buf);
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
 }
 
 function base64ToBuf(b64) {
@@ -64,6 +71,50 @@ export async function decryptText(ciphertextB64, ivB64, key) {
   return dec;
 }
 
+export async function encryptBytes(plainBytes, key) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    plainBytes
+  );
+  return { iv: bufToBase64(iv.buffer), ciphertext };
+}
+
+export async function decryptBytes(ciphertext, ivB64, key) {
+  const iv = new Uint8Array(base64ToBuf(ivB64));
+  const encryptedBytes =
+    typeof ciphertext === "string" ? base64ToBuf(ciphertext) : ciphertext;
+  return crypto.subtle.decrypt(
+    { name: "AES-GCM", iv },
+    key,
+    encryptedBytes
+  );
+}
+
+export async function decryptTextPayload(value, key) {
+  let payload;
+  try {
+    payload = JSON.parse(value);
+  } catch (error) {
+    return value;
+  }
+  if (!payload || !payload.e2ee || !payload.iv || !payload.ciphertext)
+    return value;
+  return decryptText(payload.ciphertext, payload.iv, key);
+}
+
+export function isEncryptedTextPayload(value) {
+  try {
+    const payload = JSON.parse(value);
+    return Boolean(
+      payload && payload.e2ee === true && payload.iv && payload.ciphertext
+    );
+  } catch (error) {
+    return false;
+  }
+}
+
 // Persistence helpers: store/export derived key raw + salt + iterations
 export async function persistDerivedKey(key, saltBuffer, iterations, userId) {
   const raw = await exportKeyRaw(key);
@@ -88,7 +139,7 @@ export async function getKeyFromStorage(userId) {
   return { key, salt: base64ToBuf(params.saltB64), iterations: params.iterations };
 }
 
-export async function ensureKeyAvailable(userId) {
+async function loadOrPromptForKey(userId) {
   // Return CryptoKey. If none stored for this userId, prompt user for password, derive and persist.
   const stored = await getKeyFromStorage(userId);
   if (stored) return stored.key;
@@ -116,4 +167,14 @@ export async function ensureKeyAvailable(userId) {
   const { key, salt: s, iterations } = await deriveKeyFromPassword(pwd, salt, 200000);
   await persistDerivedKey(key, s, iterations, userId);
   return key;
+}
+
+export function ensureKeyAvailable(userId) {
+  if (pendingKeyRequests.has(userId)) return pendingKeyRequests.get(userId);
+
+  const request = loadOrPromptForKey(userId).finally(() => {
+    pendingKeyRequests.delete(userId);
+  });
+  pendingKeyRequests.set(userId, request);
+  return request;
 }

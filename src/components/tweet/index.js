@@ -14,12 +14,18 @@ import {
 } from "../styles/tweet";
 import { ProfileCorner, ActivityBox, ActivityIcon } from "../styles/common";
 import { isImage, isVideo } from "../../media";
+import EncryptedImage from "./encryptedImage";
 import Loading from "../loading";
 import Modal from "../modal";
 import CommentModal from "./commentModal";
 import Comments from "./comments";
 import TweetActivity from "./activity";
 import { highlightHashtag } from '../../utils'
+import {
+  decryptTextPayload,
+  ensureKeyAvailable,
+  isEncryptedTextPayload,
+} from "../../utils/crypto";
 
 const URL = process.env.REACT_APP_SERVER_URL;
 
@@ -36,15 +42,41 @@ const Tweet = (props) => {
   const location = useLocation();
 
   useEffect(() => {
-    (async () => {
-      const res = await axios.get(
-        `${URL}/tweet/get-tweet?username=${username}&tweetId=${tweetId}&myId=${myId}`
-      );
-      // res.data.tweet["Tweets.text"] = highlightHashtag(res.data.tweet["Tweets.text"]);
-      // console.log(text);
-      setTweet(res.data.tweet);
-    })();
-  }, []);
+    let cancelled = false;
+    const loadTweet = async () => {
+      try {
+        const res = await axios.get(
+          `${URL}/tweet/get-tweet?username=${username}&tweetId=${tweetId}&myId=${myId}`
+        );
+        let nextTweet = res.data.tweet;
+        const text = nextTweet["Tweets.text"];
+
+        if (isEncryptedTextPayload(text)) {
+          try {
+            const key = await ensureKeyAvailable(myId);
+            nextTweet = {
+              ...nextTweet,
+              "Tweets.text": await decryptTextPayload(text, key),
+            };
+          } catch (error) {
+            nextTweet = {
+              ...nextTweet,
+              "Tweets.text": "This post could not be decrypted.",
+            };
+          }
+        }
+
+        if (!cancelled) setTweet(nextTweet);
+      } catch (error) {
+        console.error("Could not load post.", error);
+      }
+    };
+
+    loadTweet();
+    return () => {
+      cancelled = true;
+    };
+  }, [username, tweetId, myId]);
 
   const handleClose = () => {
     setIsModalOpen(false);
@@ -141,7 +173,11 @@ const Tweet = (props) => {
           <TweetText>
             <p style={{ color: theme.color }} dangerouslySetInnerHTML={{ __html: highlightHashtag(tweet["Tweets.text"]) }}>{ }</p>
             {tweet["Tweets.media"] && isImage(tweet["Tweets.media"]) && (
-              <img src={tweet["Tweets.media"]} style={{ width: "100%" }} />
+              <EncryptedImage
+                media={tweet["Tweets.media"]}
+                userId={myId}
+                style={{ width: "100%" }}
+              />
             )}
             {tweet["Tweets.media"] && isVideo(tweet["Tweets.media"]) && (
               <video
